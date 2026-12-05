@@ -211,7 +211,7 @@ class MobileRamenLogFeedIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
-    void 정렬과_맞지_않는_커서와_알_수_없는_정렬은_400이다() throws Exception {
+    void 정렬과_맞지_않는_커서와_알_수_없는_정렬과_목록에_없는_라멘_종류는_400이다() throws Exception {
         insertLog(LOG + 31, author, "쇼유", "PUBLIC", 0, 1, false);
         insertLog(LOG + 32, author, "쇼유", "PUBLIC", 0, 2, false);
         JsonNode latest = feed(
@@ -225,6 +225,15 @@ class MobileRamenLogFeedIntegrationTest extends BaseIntegrationTest {
         mvc.perform(get("/api/v2/ramen-logs").param("sort", "POPULAR"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+        mvc.perform(get("/api/v2/ramen-logs").param("ramenType", "perf-invalid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+        mvc.perform(get("/api/v2/ramen-logs").param("sort", "LIKES").param("ramenType", "라멘"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
+        JsonNode known = feed(
+                get("/api/v2/ramen-logs").param("shopId", String.valueOf(SHOP)).param("ramenType", "토리파이탄"));
+        assertThat(ids(known)).isEmpty();
     }
 
     private JsonNode feed(MockHttpServletRequestBuilder request) throws Exception {

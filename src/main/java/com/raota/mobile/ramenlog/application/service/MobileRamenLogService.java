@@ -10,6 +10,7 @@ import com.raota.mobile.ramenlog.application.result.MobileCreatedRamenLogResult;
 import com.raota.mobile.ramenlog.application.result.MobileRamenLogDetailResult;
 import com.raota.mobile.ramenlog.domain.model.MobileRamenLog;
 import com.raota.mobile.ramenlog.domain.model.MobileRamenLogImage;
+import com.raota.mobile.ramenlog.domain.model.MobileRamenType;
 import com.raota.mobile.ramenlog.domain.model.MobileTasteNote;
 import com.raota.mobile.ramenlog.domain.repository.MobileRamenLogImageRepository;
 import com.raota.mobile.ramenlog.domain.repository.MobileRamenLogLikeRepository;
@@ -40,9 +41,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class MobileRamenLogService {
 
     private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
-
-    static final Set<String> RAMEN_TYPES =
-            Set.of("쇼유", "돈코츠", "이에케", "시오", "미소", "토리파이탄", "니보시", "지로", "츠케멘", "탄탄멘", "마제소바", "아부라소바", "기타");
 
     private final MobileRamenLogRepository ramenLogRepository;
 
@@ -235,7 +233,7 @@ public class MobileRamenLogService {
     /** 작성은 모든 항목을, 부분 수정은 보낸 항목(null이 아닌 것)만 검사한다. */
     private void validateContent(LocalDate visitedAt, String ramenType, List<String> tasteNoteCodes) {
         boolean futureVisit = visitedAt != null && visitedAt.isAfter(LocalDate.now(clock.withZone(SEOUL)));
-        boolean unknownRamenType = ramenType != null && !RAMEN_TYPES.contains(ramenType);
+        boolean unknownRamenType = ramenType != null && !MobileRamenType.isKnown(ramenType);
         boolean invalidTasteCodes = tasteNoteCodes != null && !isValidTasteCodes(tasteNoteCodes);
         if (futureVisit || unknownRamenType || invalidTasteCodes) {
             throw new MobileException(MobileErrorCode.VALIDATION_ERROR, "라멘 기록 입력값을 확인해 주세요.");
